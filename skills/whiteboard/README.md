@@ -13,9 +13,10 @@ text measurement and arrow binding are handled by Excalidraw itself, so the outp
 is a genuine, editable `.excalidraw` scene — bound arrows re-route when you drag
 the shapes.
 
-**Drawing always appends.** A new diagram is placed *below* whatever is already on
-the canvas; the whiteboard is a growing board, not a slide that gets overwritten.
-Nothing is ever erased unless you ask for it (see [Appending](#appending)).
+**A new subject gets a new board; within a board, drawing always appends.** Ask
+about something else and you get a fresh canvas, with the old one filed away, not
+overwritten. Nothing is ever erased unless you ask for it — see
+[Boards](#boards).
 
 ## Install
 
@@ -65,25 +66,59 @@ Just ask:
 The agent will start the server if needed, open/reuse a tab at
 `http://localhost:3999`, draw, and show you a screenshot.
 
-## Appending
+## Boards
 
-Every `wb.draw()` call adds to the canvas. There is no replace mode: the option
-that used to do it (`append: false`) now throws, because silently wiping a board
-the user had been building on is not a recoverable mistake.
+Excalidraw has no tabs, pages or sheets of its own — one scene per origin, and
+extra browser tabs just sync to that same scene (multiple boards is an Excalidraw+
+feature). So the skill adds them:
 
-By default a batch is translated so it starts below the existing content
-(`place: "below"`, 120px gap) — draw at whatever coordinates are convenient and it
-lands in free space. `place: "right"` puts it beside instead; `place: null` uses
-your literal coordinates, which is how you draw *into* an existing diagram.
+```js
+wb.new("auth-flow")     // file the current board away, empty canvas
+wb.open("auth-flow")    // bring one back
+wb.boards()             // [{name, elements, updated, active}, ...]
+```
 
-Removing is explicit and separate:
+Each board is an entry in the browser's own storage, so switching is instant, no
+data passes through the agent, and boards survive a restart. `new` and `open`
+always stash the outgoing board first — switching cannot lose work.
+
+Within a board, every `wb.draw()` call **appends**. There is no replace mode: the
+option that used to do it (`append: false`) now throws, because silently wiping a
+board someone had been building on is not a recoverable mistake. A batch is
+translated to start below the existing content (`place: "below"`, 120px gap), so
+the agent draws at whatever coordinates are convenient and it lands in free space.
+`place: "right"` puts it beside instead; `place: null` uses literal coordinates,
+which is how you draw *into* an existing diagram.
+
+Removing is explicit and separate, and the agent only does it when you ask:
 
 ```js
 wb.remove(["api", "db"])   // drop specific elements
-wb.clear()                 // empty the whole board
+wb.clear()                 // empty the active board
 ```
 
-The agent only calls those when you ask it to.
+### Saving a board to disk
+
+Boards live in the browser until you ask for a file:
+
+> save that board
+
+The agent reads the scene out with `wb.scene()` and writes
+`~/whiteboards/<board>.excalidraw` — a genuine Excalidraw file you can open at
+excalidraw.com, in the desktop app, or with `wb.open("<board>")` on another
+machine. It is not automatic because a scene is ~660 bytes per element, so a
+busy board is tens of KB through the agent's context for no benefit.
+
+## Keep the tab in front
+
+Chrome throttles background tabs. After a few minutes hidden, every `await` in the
+page stalls — the bootstrap's dynamic `import` never resolves and the agent's JS
+call times out reporting the page as busy. Excalidraw also skips its own
+localStorage save while the tab is hidden.
+
+The skill checks `document.visibilityState` before bootstrapping and refuses with
+a clear message rather than hanging, but the fix is the same either way: leave the
+whiteboard tab visible. It is a whiteboard — you are meant to be looking at it.
 
 ## Configuration
 
@@ -91,6 +126,7 @@ The agent only calls those when you ask it to.
 |---|---|---|
 | `WHITEBOARD_PORT` | `3999` | port the whiteboard is pinned to |
 | `EXCALIDRAW_REPO` | `~/dev/excalidraw` | path to the excalidraw clone |
+| `WHITEBOARD_DIR` | `~/whiteboards` | where saved `.excalidraw` board files go |
 
 The port is **fixed and strict** (`vite --strictPort`) rather than auto-selected.
 Vite normally walks upward past occupied ports, which means the URL changes between
@@ -104,10 +140,13 @@ The skill injects `window.wb` into the page:
 
 ```js
 wb.draw(skeletons, { place = "below", fit = true })  // -> { added, total, offset }
-wb.list()                                            // what's on the canvas
+wb.new(name) / wb.open(name)                         // switch boards
+wb.boards() / wb.board()                             // what exists / what's active
+wb.scene()                                           // active board as .excalidraw JSON
+wb.list()                                            // what's on the active board
 wb.bounds()                                          // bounding box, or null if empty
 wb.remove(ids)                                       // delete by id
-wb.clear()                                           // empty it
+wb.clear()                                           // empty the active board
 wb.zoomFit()                                         // zoom to fit
 wb.persist()                                         // force-save to localStorage
 ```
@@ -145,8 +184,12 @@ or fixes outright:
   there is no auto-layout, so a second drawing at the same `x`/`y` overlaps the
   first. `place: "below"` offsets each batch past the current bounding box.
 - **Drawings didn't survive a reload.** Excalidraw-app saves to localStorage from
-  its `onChange` handler, which bails while `document.hidden` — and an automated
-  tab usually *is* hidden. `wb.draw` flushes explicitly.
+  its `onChange` handler, which bails while `document.hidden`. `wb.draw` flushes
+  explicitly — comparing element *ids*, not counts, because the app's own save
+  keeps deleted elements as tombstones and a count check never matches.
+- **The page appears frozen.** A hidden tab is throttled by Chrome and every
+  `await` stalls, which surfaces as "the renderer may be frozen". The bootstrap
+  refuses to run on a hidden tab instead of hanging for a minute.
 - **IDs are regenerated by default**, so `wb.remove("api")` could never work.
   The skill pins them (`regenerateIds: false`).
 - **Vite only serves modules under its own root**, so `/packages/excalidraw/…`
