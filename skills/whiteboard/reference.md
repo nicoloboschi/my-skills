@@ -54,6 +54,8 @@ Valid on any element:
   diagram in one call.
 - `start`/`end` can also *create* the endpoint inline:
   `end: { type: "rectangle", width: 120 }` or `end: { type: "text", text: "hi" }`.
+  Those get generated ids, so `wb.remove()` cannot find them later — declare the
+  endpoint as its own element with an id unless it is throwaway.
 - Without bindings the arrow is drawn from `(x, y)` for `width`/`height`.
 - Arrowheads: `"arrow" | "triangle" | "dot" | "bar" | null`.
 - `type: "line"` is the same minus arrowheads. Supply `points` for polylines:

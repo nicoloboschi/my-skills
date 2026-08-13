@@ -9,6 +9,11 @@ Claude Code, Cursor, Codex, opencode and friends can pick them up.
 | skill | what it does |
 |---|---|
 | [whiteboard](skills/whiteboard) | Draw diagrams on a real, local Excalidraw canvas. *"show me on the whiteboard"* |
+| [lgtm](skills/lgtm) | Take a finished branch to merged: open the PR, review it, wait for green CI, merge. *"lgtm"* |
+
+**Every skill here is markdown and nothing else** — no scripts, no executables.
+The commands live in the skill's `SKILL.md` as fenced blocks the agent runs, so
+you can read a skill end to end and know exactly what it will do.
 
 ## Install
 
@@ -43,7 +48,6 @@ skills/
     SKILL.md        # the procedure the agent follows (name + description frontmatter)
     README.md       # human-facing docs: what it does, install, requirements
     reference.md    # optional: detail the agent loads on demand
-    scripts/        # optional: anything the agent shells out to
     docs/           # optional: images used by the README
 ```
 
@@ -61,11 +65,14 @@ skills/
    The `description` is what the agent matches against, so write it for
    retrieval: say when to use the skill, in the words a user would actually type.
 
-2. Keep `SKILL.md` to the procedure. Push detail (format cheat sheets, palettes,
-   API tables) into sibling files the agent reads only when it needs them.
+2. Keep `SKILL.md` to the procedure, with every command inline as a fenced block.
+   Push detail (format cheat sheets, palettes, API tables) into sibling markdown
+   the agent reads only when it needs it.
 
-3. Add a `README.md` for humans and a row to the table above.
+3. **Markdown only.** No `scripts/`, no `.sh`/`.js`/`.py`, nothing executable —
+   see [CLAUDE.md](CLAUDE.md) for why, and for the rest of the house style.
 
-4. Self-contained: a skill directory must work wherever it is symlinked, so
-   resolve script paths relative to the script itself rather than assuming
-   `~/.claude/skills/...`.
+4. Add a `README.md` for humans and a row to the table above.
+
+5. Self-contained: a skill directory must work wherever it is installed, so never
+   assume a path like `~/.claude/skills/...`.
