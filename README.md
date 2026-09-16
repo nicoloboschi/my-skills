@@ -1,4 +1,4 @@
-# swe-skills
+# myskills
 
 A collection of [agent skills](https://www.skills.sh) for software-engineering
 work — the kind of thing you want your coding agent to be able to do, packaged so
@@ -8,7 +8,7 @@ Claude Code, Cursor, Codex, opencode and friends can pick them up.
 
 | skill | what it does |
 |---|---|
-| [whiteboard](skills/whiteboard) | Draw diagrams on a real, local Excalidraw canvas. *"show me on the whiteboard"* |
+| [nocrap](skills/nocrap) | A few plain-word lines on where things stand and what the agent needs from you. *"/nocrap"* |
 | [lgtm](skills/lgtm) | Take a finished branch to merged: open the PR, review it, wait for green CI, merge. *"lgtm"* |
 
 **Every skill here is markdown and nothing else** — no scripts, no executables.
@@ -20,25 +20,25 @@ you can read a skill end to end and know exactly what it will do.
 Everything:
 
 ```bash
-npx skills add nicoloboschi/swe-skills
+npx skills add nicoloboschi/myskills
 ```
 
 Or one skill:
 
 ```bash
-npx skills add nicoloboschi/swe-skills/whiteboard
+npx skills add nicoloboschi/myskills/lgtm
 ```
 
 Or manually — clone anywhere and symlink the skills you want into your agent's
 skills directory:
 
 ```bash
-git clone https://github.com/nicoloboschi/swe-skills.git ~/dev/swe-skills
-ln -s ~/dev/swe-skills/skills/whiteboard ~/.claude/skills/whiteboard
+git clone https://github.com/nicoloboschi/myskills.git ~/dev/myskills
+ln -s ~/dev/myskills/skills/lgtm ~/.claude/skills/lgtm
 ```
 
 Each skill has its own README with requirements and usage — read that before
-installing, since some (whiteboard) need a one-time local setup.
+installing.
 
 ## Layout
 

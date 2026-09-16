@@ -18,7 +18,7 @@ to merged. Say **"lgtm"** and the agent does the whole tail end of the change:
 ## Install
 
 ```bash
-npx skills add nicoloboschi/swe-skills/lgtm
+npx skills add nicoloboschi/myskills/lgtm
 ```
 
 Or symlink it — see the [repo README](../../README.md).

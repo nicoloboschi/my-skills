@@ -1,4 +1,4 @@
-# swe-skills
+# myskills
 
 A collection of agent skills. One directory per skill under `skills/`.
 
