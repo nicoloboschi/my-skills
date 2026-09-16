@@ -75,3 +75,12 @@ skills/
 
 5. Self-contained: a skill directory must work wherever it is installed, so never
    assume a path like `~/.claude/skills/...`.
+
+## Global instructions
+
+[`global/CLAUDE.md`](global/CLAUDE.md) holds instructions for every Claude Code
+session. Link it in place of your own:
+
+```bash
+ln -sfn ~/dev/my-skills/global/CLAUDE.md ~/.claude/CLAUDE.md
+```
