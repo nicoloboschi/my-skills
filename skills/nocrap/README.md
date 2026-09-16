@@ -14,7 +14,7 @@ No function names, no file paths, no jargon — just the high level.
 ## Install
 
 ```bash
-npx skills add nicoloboschi/myskills/nocrap
+npx skills add nicoloboschi/my-skills/nocrap
 ```
 
 Or symlink it — see the [repo README](../../README.md).

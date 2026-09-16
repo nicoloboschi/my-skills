@@ -1,4 +1,4 @@
-# myskills
+# my-skills
 
 A collection of [agent skills](https://www.skills.sh) for software-engineering
 work — the kind of thing you want your coding agent to be able to do, packaged so
@@ -9,7 +9,6 @@ Claude Code, Cursor, Codex, opencode and friends can pick them up.
 | skill | what it does |
 |---|---|
 | [nocrap](skills/nocrap) | A few plain-word lines on where things stand and what the agent needs from you. *"/nocrap"* |
-| [lgtm](skills/lgtm) | Take a finished branch to merged: open the PR, review it, wait for green CI, merge. *"lgtm"* |
 
 **Every skill here is markdown and nothing else** — no scripts, no executables.
 The commands live in the skill's `SKILL.md` as fenced blocks the agent runs, so
@@ -20,21 +19,21 @@ you can read a skill end to end and know exactly what it will do.
 Everything:
 
 ```bash
-npx skills add nicoloboschi/myskills
+npx skills add nicoloboschi/my-skills
 ```
 
 Or one skill:
 
 ```bash
-npx skills add nicoloboschi/myskills/lgtm
+npx skills add nicoloboschi/my-skills/nocrap
 ```
 
 Or manually — clone anywhere and symlink the skills you want into your agent's
 skills directory:
 
 ```bash
-git clone https://github.com/nicoloboschi/myskills.git ~/dev/myskills
-ln -s ~/dev/myskills/skills/lgtm ~/.claude/skills/lgtm
+git clone https://github.com/nicoloboschi/my-skills.git ~/dev/my-skills
+ln -s ~/dev/my-skills/skills/nocrap ~/.claude/skills/nocrap
 ```
 
 Each skill has its own README with requirements and usage — read that before
