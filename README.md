@@ -10,6 +10,7 @@ Claude Code, Cursor, Codex, opencode and friends can pick them up.
 |---|---|
 | [nocrap](skills/nocrap) | A few plain-word lines on where things stand and what the agent needs from you. *"/nocrap"* |
 | [sync-up](skills/sync-up) | Stash local changes (dropped if already merged), then a fresh random branch off the latest main. *"/sync-up"* |
+| [text-decrap](skills/text-decrap) | Cut filler, fix grammar, remove repetition — same meaning, fewer words. *"/text-decrap"* |
 
 **Every skill here is markdown and nothing else** — no scripts, no executables.
 The commands live in the skill's `SKILL.md` as fenced blocks the agent runs, so
